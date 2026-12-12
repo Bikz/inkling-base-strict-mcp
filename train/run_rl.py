@@ -266,8 +266,9 @@ def build_rl_config(
     max_tokens: int = 256,
     temperature: float = 1.0,
     loss_fn: LossFnType = "stable_reinforce",
-    eval_every: int = 10,
-    save_every: int = 10,
+    remove_constant_reward_groups: bool = False,
+    eval_every: int = 5,
+    save_every: int = 5,
     max_steps: int | None = None,
     seed: int = 42,
     session_name: str = "inkling2-strict-mcp-rl",
@@ -314,7 +315,7 @@ def build_rl_config(
         kl_penalty_coef=kl_penalty_coef if kl_ref is not None else 0.0,
         kl_reference_config=kl_ref,
         loss_fn=loss_fn,
-        remove_constant_reward_groups=True,
+        remove_constant_reward_groups=remove_constant_reward_groups,
         num_epochs=num_epochs,
         max_steps=max_steps,
         eval_every=eval_every,
@@ -338,12 +339,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--kl-coef", type=float, default=0.01)
     parser.add_argument("--group-size", type=int, default=8)
     parser.add_argument("--groups-per-batch", type=int, default=32)
-    parser.add_argument("--num-epochs", type=int, default=2)
+    parser.add_argument("--num-epochs", type=int, default=1)
     parser.add_argument("--max-tokens", type=int, default=256)
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--loss-fn", default="stable_reinforce")
-    parser.add_argument("--eval-every", type=int, default=10)
-    parser.add_argument("--save-every", type=int, default=10)
+    parser.add_argument("--remove-constant-reward-groups", action="store_true")
+    parser.add_argument("--eval-every", type=int, default=5)
+    parser.add_argument("--save-every", type=int, default=5)
     parser.add_argument("--max-steps", type=int, default=None)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--session-name", default="inkling2-strict-mcp-rl")
@@ -378,6 +380,7 @@ def main() -> int:
         max_tokens=args.max_tokens,
         temperature=args.temperature,
         loss_fn=args.loss_fn,
+        remove_constant_reward_groups=args.remove_constant_reward_groups,
         eval_every=args.eval_every,
         save_every=args.save_every,
         max_steps=args.max_steps,

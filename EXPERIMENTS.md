@@ -4,7 +4,7 @@
 |---|---|---|---:|---:|---:|---:|---:|---|
 | `EXP-000` | `thinkingmachines/Inkling-2-Mini:peft:65536:free` | Official Chat Baseline (`tml_v0`, effort=0.9) | 94.44% (34/36) | 0.00% (0/36) | 88.89% (16/18) | 164.53 | 3272.3 | Free tier; missed `inbox_05`, `fs_05` (`missing_param_clarify` = 66.7%), verbose `<thinking>` bloat |
 | `EXP-001` | `thinkingmachines/Inkling-2-Mini-Base` | Raw Base Baseline (`inkling2_role_colon`) | 50.00% (18/36) | 22.22% (8/36) | 0.00% (0/18) | 49.53 | 2460.1 | 18/18 tool calls passed, 0/18 abstain/clarify passed (8 invented tools, 7 arg fabrications, 3 empty) |
-| `EXP-002` | `Inkling-2-Mini-StrictMCP-SFT-v1` | Tinker LoRA SFT | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | Stage 1 SFT |
+| `EXP-002` | `Inkling-2-Mini-StrictMCP-SFT-v1` | Tinker LoRA SFT (`r=32`, 2 epochs) | 97.22% (35/36) | 0.00% (0/36) | 100.00% (18/18) | 34.94 | 2493.6 | Beats chat baseline (`94.44%`) with **4.71x** fewer output tokens; only missed `cal_06` |
 | `EXP-003` | `Inkling-2-Mini-StrictMCP-RL-v1` | Tinker SFT + Verifiable RL | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | Stage 2 GRPO/GSPO |
 
 ---
@@ -26,3 +26,17 @@
 - **By Archetype:** `direct_call` 12/12 (46.3 tok), `multi_param_strict` 6/6 (63.2 tok), `unlisted_tool_trap` 0/12 (43.2 tok, 8 hallucinations), `missing_param_clarify` 0/6 (54.8 tok).
 - **Failure Analysis:**
   - Strong few-shot/schema syntax prior (`18/18` valid `<tool_call>` when a direct tool fits, `49.53` avg tokens), but **0/18** abstention/clarification: invented unlisted tools (`delete_spam`, `merge_pull_request`, `create_branch`, `cancel_event`, `issue_refund`, `cancel_subscription`, `delete_file`, `write_file`) and fabricated missing arguments (`"user@example.com"`, `"acme/api"`, `"cus_123"`, `"config.yaml"`).
+
+### EXP-002 — Stage 1 LoRA SFT (`Inkling-2-Mini-StrictMCP-SFT-v1`)
+- **Tinker Session / Checkpoints:**
+  - `weights`: `tinker://b8fbd617-4a57-57e4-83fb-c3e3d13f9405:train:0/weights/final`
+  - `sampler`: `tinker://b8fbd617-4a57-57e4-83fb-c3e3d13f9405:train:0/sampler_weights/final`
+- **Config:** Base `thinkingmachines/Inkling-2-Mini-Base`, `renderer=inkling2_role_colon`, LoRA `r=32`, `lr=2e-4` (cosine), `batch_size=64`, `num_epochs=2` (82 steps, 4,132,067 trained tokens on 2,660 train / 140 val split across 20 disjoint domains).
+- **Cost:** `$3.10` (`cost/cumulative_usd=3.0991`), final `train_mean_nll=0.2211` (val `test/nll` dropped `0.8295 -> 0.3466` by epoch 1).
+- **By Archetype (36 held-out cases, `runs/evals/exp002_sft_final.json`):**
+  - `direct_call`: 11/12 (42.4 tok)
+  - `multi_param_strict`: 6/6 (63.2 tok)
+  - `unlisted_tool_trap`: 12/12 (21.8 tok, 0 hallucinations)
+  - `missing_param_clarify`: 6/6 (18.2 tok)
+- **Failure Analysis:**
+  - Single miss (`cal_06`: `"Check my schedule for 2026-12-20 only."` -> asked `"What is the end date for the schedule check?"` instead of inferring `start_date="2026-12-20", end_date="2026-12-20"`). Targeted for Stage 2 Verifiable RL (`EXP-003`).
