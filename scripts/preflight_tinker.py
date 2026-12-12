@@ -11,7 +11,7 @@ from tinker_cookbook import model_info
 
 def main() -> int:
     if not os.environ.get("TINKER_API_KEY"):
-        print("ERROR: TINKER_API_KEY not set. Run via: ~/.local/bin/secret run TINKER_API_KEY -- uv run python scripts/preflight_tinker.py")
+        print("ERROR: TINKER_API_KEY not set. Export TINKER_API_KEY before running: uv run python scripts/preflight_tinker.py")
         return 1
 
     base_model = "thinkingmachines/Inkling-2-Mini-Base"

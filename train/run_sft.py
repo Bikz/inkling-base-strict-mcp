@@ -128,7 +128,7 @@ def main() -> int:
     if not os.environ.get("TINKER_API_KEY"):
         raise RuntimeError(
             "TINKER_API_KEY not set. Run via: "
-            "~/.local/bin/secret run TINKER_API_KEY -- uv run python -m train.run_sft ..."
+            "export TINKER_API_KEY=... && uv run python -m train.run_sft ..."
         )
     if not Path(args.dataset).exists():
         raise FileNotFoundError(f"SFT dataset not found: {args.dataset}")

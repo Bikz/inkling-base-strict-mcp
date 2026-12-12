@@ -357,7 +357,7 @@ async def run_cli_eval(
     if not os.environ.get("TINKER_API_KEY"):
         raise RuntimeError(
             "TINKER_API_KEY not set. Run via: "
-            "~/.local/bin/secret run TINKER_API_KEY -- uv run python -m evals.run_eval ..."
+            "export TINKER_API_KEY=... && uv run python -m evals.run_eval ..."
         )
 
     with tinker.ServiceClient(base_url=base_url) as service_client:

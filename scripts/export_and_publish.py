@@ -190,7 +190,7 @@ def publish_staging_to_hf(
     if not token:
         raise RuntimeError(
             "HF_TOKEN not set. Run via: "
-            "~/.local/bin/secret run HF_TOKEN -- uv run python -m scripts.export_and_publish ..."
+            "export HF_TOKEN=... && uv run python -m scripts.export_and_publish ..."
         )
     api = HfApi(token=token)
     api.create_repo(repo_id=repo_id, repo_type="model", private=private, exist_ok=True)

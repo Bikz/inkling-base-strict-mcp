@@ -378,7 +378,7 @@ def main() -> int:
     if not os.environ.get("TINKER_API_KEY"):
         raise RuntimeError(
             "TINKER_API_KEY not set. Run via: "
-            "~/.local/bin/secret run TINKER_API_KEY -- uv run python -m train.run_rl ..."
+            "export TINKER_API_KEY=... && uv run python -m train.run_rl ..."
         )
     if not Path(args.rl_data).exists():
         raise FileNotFoundError(f"RL dataset not found: {args.rl_data}")

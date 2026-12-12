@@ -600,7 +600,7 @@ async def generate_datasets(
     if not os.environ.get("OPENAI_API_KEY"):
         raise RuntimeError(
             "OPENAI_API_KEY not set. Run via: "
-            "~/.local/bin/secret run OPENAI_API_KEY -- uv run python -m data.generate_dataset ..."
+            "export OPENAI_API_KEY=... && uv run python -m data.generate_dataset ..."
         )
 
     sft_counts = _compute_counts(sft_count, SFT_MIX)

@@ -1,4 +1,4 @@
-"""Deterministic held-out StrictMCP benchmark (60 cases across 6 MCP tool domains) + verifier.
+"""Deterministic held-out StrictMCP benchmark (36 cases across 6 MCP tool domains) + verifier.
 
 Measures the exact failure modes that break small post-trained models in real local agents:
 1. Unlisted tool hallucination (e.g., inventing `mail_search` when only `list_threads` is offered)

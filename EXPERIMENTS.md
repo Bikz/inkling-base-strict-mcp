@@ -3,6 +3,7 @@
 | Run ID | Model / Checkpoint | Stage | Strict Pass Rate (%) | Unlisted Tool Hallucination (%) | Clean Abstain / Clarify (%) | Avg Output Tokens | Median Latency (ms) | Notes |
 |---|---|---|---:|---:|---:|---:|---:|---|
 | `EXP-000` | `thinkingmachines/Inkling-2-Mini:peft:65536:free` | Official Chat Baseline (`tml_v0`, effort=0.9) | 94.44% (34/36) | 0.00% (0/36) | 88.89% (16/18) | 164.53 | 3272.3 | Free tier; missed `inbox_05`, `fs_05` (`missing_param_clarify` = 66.7%), verbose `<thinking>` bloat |
+| `EXP-000b` | `thinkingmachines/Inkling-2-Mini:peft:65536:free` | Official Chat Baseline (`tml_v0`, effort=0.0) | 94.44% (34/36) | 0.00% (0/36) | 88.89% (16/18) | 109.61 | 3558.8 | Minimum thinking effort still averages 109.6 tok (peak 293) and misses the same `inbox_05`, `fs_05` cases |
 | `EXP-001` | `thinkingmachines/Inkling-2-Mini-Base` | Raw Base Baseline (`inkling2_role_colon`) | 50.00% (18/36) | 22.22% (8/36) | 0.00% (0/18) | 49.53 | 2460.1 | 18/18 tool calls passed, 0/18 abstain/clarify passed (8 invented tools, 7 arg fabrications, 3 empty) |
 | `EXP-002` | `Inkling-2-Mini-StrictMCP-SFT-v1` | Tinker LoRA SFT (`r=32`, 2 epochs) | 97.22% (35/36) | 0.00% (0/36) | 100.00% (18/18) | 34.94 | 2493.6 | Beats chat baseline (`94.44%`) with **4.71x** fewer output tokens; only missed `cal_06` |
 | `EXP-003` | `Inkling-2-Mini-StrictMCP-RL-v1` | Tinker SFT + Verifiable RL (`stable_reinforce`) | **97.22% (35/36)** | **0.00% (0/36)** | **100.00% (18/18)** | **34.89** | 4534.4 | Beats `Inkling-2-Mini` (`94.44%`) with **4.72x** fewer tokens; RL raised mixed-group reward `0.463 -> 0.813` |
@@ -19,6 +20,12 @@
   - `inbox_05`: User omitted `to` and `subject` for `create_draft`; model called `list_threads({"limit": 10})` via native `tool_calls` instead of asking for missing parameters.
   - `fs_05`: User asked to read `"that config file"` (`read_file_lines` requires `path`); model called `list_dir({"path": "."})` instead of asking which file path.
   - **Token bloat:** `<thinking>` traces averaged 164.53 tokens per turn (peaking at 523 tokens on `inbox_04` and 488 on `cal_03`) vs ~30–65 tokens needed without thinking bloat.
+
+### EXP-000b — Official Chat Baseline at Minimum Reasoning Effort (`effort=0.0`)
+- **Config:** `renderer=tml_v0`, `--effort 0.0`, `max_tokens=1024`, `temperature=0.0`, `concurrency=1`, report `runs/evals/exp000b_inkling2_mini_effort0.json`.
+- **Cost:** $0.00 (Tinker free tier).
+- **By Archetype:** `direct_call` 12/12 (88.1 tok), `multi_param_strict` 6/6 (124.5 tok), `unlisted_tool_trap` 12/12 (133.1 tok), `missing_param_clarify` 4/6 (90.8 tok).
+- **Takeaway:** Even with reasoning effort dialed all the way down to `0.0`, the official post-trained chat checkpoint still emits `109.61` avg output tokens (**3.14x** more than our specialist) and fires the exact same exploratory `list_threads` / `list_dir` calls on `inbox_05` and `fs_05`.
 
 ### EXP-001 — Raw Base Baseline (`thinkingmachines/Inkling-2-Mini-Base`)
 - **Config:** `renderer=inkling2_role_colon`, `max_tokens=1024`, `temperature=0.0`, `concurrency=1`, report `runs/evals/exp001_inkling2_mini_base.json`.
