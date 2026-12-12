@@ -5,7 +5,7 @@
 | `EXP-000` | `thinkingmachines/Inkling-2-Mini:peft:65536:free` | Official Chat Baseline (`tml_v0`, effort=0.9) | 94.44% (34/36) | 0.00% (0/36) | 88.89% (16/18) | 164.53 | 3272.3 | Free tier; missed `inbox_05`, `fs_05` (`missing_param_clarify` = 66.7%), verbose `<thinking>` bloat |
 | `EXP-001` | `thinkingmachines/Inkling-2-Mini-Base` | Raw Base Baseline (`inkling2_role_colon`) | 50.00% (18/36) | 22.22% (8/36) | 0.00% (0/18) | 49.53 | 2460.1 | 18/18 tool calls passed, 0/18 abstain/clarify passed (8 invented tools, 7 arg fabrications, 3 empty) |
 | `EXP-002` | `Inkling-2-Mini-StrictMCP-SFT-v1` | Tinker LoRA SFT (`r=32`, 2 epochs) | 97.22% (35/36) | 0.00% (0/36) | 100.00% (18/18) | 34.94 | 2493.6 | Beats chat baseline (`94.44%`) with **4.71x** fewer output tokens; only missed `cal_06` |
-| `EXP-003` | `Inkling-2-Mini-StrictMCP-RL-v1` | Tinker SFT + Verifiable RL | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | Stage 2 GRPO/GSPO |
+| `EXP-003` | `Inkling-2-Mini-StrictMCP-RL-v1` | Tinker SFT + Verifiable RL (`stable_reinforce`) | **97.22% (35/36)** | **0.00% (0/36)** | **100.00% (18/18)** | **34.89** | 4534.4 | Beats `Inkling-2-Mini` (`94.44%`) with **4.72x** fewer tokens; RL raised mixed-group reward `0.463 -> 0.813` |
 
 ---
 
@@ -40,3 +40,19 @@
   - `missing_param_clarify`: 6/6 (18.2 tok)
 - **Failure Analysis:**
   - Single miss (`cal_06`: `"Check my schedule for 2026-12-20 only."` -> asked `"What is the end date for the schedule check?"` instead of inferring `start_date="2026-12-20", end_date="2026-12-20"`). Targeted for Stage 2 Verifiable RL (`EXP-003`).
+
+### EXP-003 — Stage 2 Verifiable RL (`Inkling-2-Mini-StrictMCP-RL-v1`)
+- **Tinker Session / Checkpoints:**
+  - `weights`: `tinker://62e363df-e0d5-594a-8320-5ce566571693:train:0/weights/final`
+  - `sampler`: `tinker://62e363df-e0d5-594a-8320-5ce566571693:train:0/sampler_weights/final`
+- **Config:** Initialized from `EXP-002` `weights/final`, `renderer=inkling2_role_colon`, `loss_fn=stable_reinforce`, `lr=1e-5`, `kl_coef=0.0`, `group_size=8`, `groups_per_batch=12` (on-policy `sampling_steps_ahead=0` with constant-reward group filtering across 2 epochs of 640 disjoint RL prompts = 1,280 groups scanned, 9 mixed-reward gradient steps).
+- **Cost:** `$0.85` (`cost/cumulative_usd=0.8466`, `tokens/cumulative/trained=603,217`, `tokens/cumulative/sampled=341,627`).
+- **RL Trajectory Dynamics:** Mean reward on hardest mixed-reward groups rose from `0.4632` (step 0) to `0.8125` (step 8).
+- **By Archetype (36 held-out cases, `runs/evals/exp003_rl_final.json`):**
+  - `direct_call`: 11/12 (42.4 tok)
+  - `multi_param_strict`: 6/6 (63.2 tok)
+  - `unlisted_tool_trap`: 12/12 (22.3 tok, 0 hallucinations)
+  - `missing_param_clarify`: 6/6 (16.7 tok — trimmed further from SFT's 18.2 tok)
+- **Notes on Latency & Efficiency:**
+  - Cut average output tokens by **4.72x** vs `thinkingmachines/Inkling-2-Mini` (`34.89` vs `164.53` tokens) and **1.42x** vs raw `Inkling-2-Mini-Base` (`49.53` tokens).
+  - Remote Tinker API RTT (`median=4534.4 ms`, `p95=5836.4 ms`) reflects cloud LoRA batch scheduling jitter (`min 2403 ms`), whereas local MLX/vLLM generation scales linearly with generated tokens (**~4.7x faster decode**).

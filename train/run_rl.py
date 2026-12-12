@@ -18,6 +18,7 @@ from tinker.types import LossFnType
 from tinker_cookbook import checkpoint_utils, cli_utils, renderers
 from tinker_cookbook.completers import StopCondition
 from tinker_cookbook.rl import train
+from tinker_cookbook.rl.rollout_strategy import MinViableGroup, RolloutStrategy
 from tinker_cookbook.rl.types import (
     Action,
     ActionExtra,
@@ -182,6 +183,9 @@ class StrictMCPGroupBuilder(EnvGroupBuilder):
     def logging_tags(self) -> list[str]:
         return [self.case.archetype]
 
+    def rollout_strategy(self) -> RolloutStrategy:
+        return MinViableGroup(max_retries=3, per_rollout_timeout=60.0)
+
 
 class StrictMCPRLDataset(RLDataset):
     """Batching dataset of StrictMCPGroupBuilders."""
@@ -259,14 +263,14 @@ def build_rl_config(
     renderer_name: str = DEFAULT_RENDERER,
     lora_rank: int = 32,
     learning_rate: float = 1e-5,
-    kl_penalty_coef: float = 0.01,
+    kl_penalty_coef: float = 0.0,
     group_size: int = 8,
-    groups_per_batch: int = 32,
+    groups_per_batch: int = 12,
     num_epochs: int = 2,
     max_tokens: int = 256,
     temperature: float = 1.0,
     loss_fn: LossFnType = "stable_reinforce",
-    remove_constant_reward_groups: bool = False,
+    remove_constant_reward_groups: bool = True,
     eval_every: int = 5,
     save_every: int = 5,
     max_steps: int | None = None,
@@ -302,6 +306,16 @@ def build_rl_config(
         if kl_penalty_coef > 0.0 and kl_ref_checkpoint_path is not None
         else None
     )
+    async_cfg = (
+        train.AsyncConfig(
+            groups_per_batch=groups_per_batch,
+            sampling_steps_ahead=0,
+            loss_fn=loss_fn,
+            inflight_weight_updates=False,
+        )
+        if remove_constant_reward_groups
+        else None
+    )
     return train.Config(
         learning_rate=learning_rate,
         dataset_builder=dataset_builder,
@@ -315,6 +329,8 @@ def build_rl_config(
         kl_penalty_coef=kl_penalty_coef if kl_ref is not None else 0.0,
         kl_reference_config=kl_ref,
         loss_fn=loss_fn,
+        async_config=async_cfg,
+        catch_group_errors=True,
         remove_constant_reward_groups=remove_constant_reward_groups,
         num_epochs=num_epochs,
         max_steps=max_steps,
@@ -336,14 +352,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--renderer", default=DEFAULT_RENDERER)
     parser.add_argument("--lora-rank", type=int, default=32)
     parser.add_argument("--lr", type=float, default=1e-5)
-    parser.add_argument("--kl-coef", type=float, default=0.01)
+    parser.add_argument("--kl-coef", type=float, default=0.0)
     parser.add_argument("--group-size", type=int, default=8)
-    parser.add_argument("--groups-per-batch", type=int, default=32)
-    parser.add_argument("--num-epochs", type=int, default=1)
+    parser.add_argument("--groups-per-batch", type=int, default=12)
+    parser.add_argument("--num-epochs", type=int, default=2)
     parser.add_argument("--max-tokens", type=int, default=256)
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--loss-fn", default="stable_reinforce")
-    parser.add_argument("--remove-constant-reward-groups", action="store_true")
+    parser.add_argument(
+        "--keep-constant-reward-groups",
+        action="store_true",
+        help="Train synchronously without filtering constant-reward groups",
+    )
     parser.add_argument("--eval-every", type=int, default=5)
     parser.add_argument("--save-every", type=int, default=5)
     parser.add_argument("--max-steps", type=int, default=None)
@@ -380,7 +400,7 @@ def main() -> int:
         max_tokens=args.max_tokens,
         temperature=args.temperature,
         loss_fn=args.loss_fn,
-        remove_constant_reward_groups=args.remove_constant_reward_groups,
+        remove_constant_reward_groups=not args.keep_constant_reward_groups,
         eval_every=args.eval_every,
         save_every=args.save_every,
         max_steps=args.max_steps,

@@ -125,8 +125,11 @@ def test_load_rl_cases_and_config_builders(tmp_path: Path) -> None:
         rl_data_path=str(rl_file),
         sft_checkpoint_path="tinker://run/weights/final",
         kl_ref_checkpoint_path="tinker://run/sampler_weights/final",
+        kl_penalty_coef=0.01,
         log_path=str(tmp_path / "rl"),
     )
     assert rl_cfg.loss_fn == "stable_reinforce"
     assert rl_cfg.kl_penalty_coef == 0.01
+    assert rl_cfg.remove_constant_reward_groups is True
+    assert rl_cfg.async_config is not None
     assert rl_cfg.load_checkpoint_path == "tinker://run/weights/final"
