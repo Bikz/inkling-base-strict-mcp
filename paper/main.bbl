@@ -1,0 +1,171 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Anthropic}(2024)]{anthropic2024mcp}
+{Anthropic}.
+\newblock Introducing the {Model Context Protocol}.
+\newblock Anthropic News, November 2024.
+\newblock URL \url{https://www.anthropic.com/news/model-context-protocol}.
+\newblock Published November 25, 2024; specification at
+  https://modelcontextprotocol.io/.
+
+\bibitem[Barres et~al.(2025)Barres, Dong, Ray, Si, and
+  Narasimhan]{barres2025tau2bench}
+Victor Barres, Honghua Dong, Soham Ray, Xujie Si, and Karthik Narasimhan.
+\newblock $\tau^2$-bench: Evaluating conversational agents in a dual-control
+  environment.
+\newblock \emph{arXiv preprint arXiv:2506.07982}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.07982}.
+
+\bibitem[Debenedetti et~al.(2024)Debenedetti, Zhang, Balunovi{\'c},
+  Beurer-Kellner, Fischer, and Tram{\`e}r]{debenedetti2024agentdojo}
+Edoardo Debenedetti, Jie Zhang, Mislav Balunovi{\'c}, Luca Beurer-Kellner, Marc
+  Fischer, and Florian Tram{\`e}r.
+\newblock {AgentDojo}: A dynamic environment to evaluate prompt injection
+  attacks and defenses for {LLM} agents.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS),
+  Datasets and Benchmarks Track}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.13352}.
+
+\bibitem[Hu et~al.(2022)Hu, Shen, Wallis, Allen-Zhu, Li, Wang, Wang, and
+  Chen]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2022.
+\newblock URL \url{https://arxiv.org/abs/2106.09685}.
+
+\bibitem[Lu et~al.(2026)Lu, Gallagher, Michala, Fish, and
+  Lindsey]{lu2026assistantaxis}
+Christina Lu, Jack Gallagher, Jonathan Michala, Kyle Fish, and Jack Lindsey.
+\newblock The assistant axis: Situating and stabilizing the default persona of
+  language models.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine
+  Learning (ICML)}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2601.10387}.
+
+\bibitem[Lu and {Thinking Machines Lab}(2025)]{lu2025onpolicydistillation}
+Kevin Lu and {Thinking Machines Lab}.
+\newblock On-policy distillation.
+\newblock Thinking Machines Lab: Connectionism, October 2025.
+\newblock URL \url{https://thinkingmachines.ai/blog/on-policy-distillation/}.
+\newblock Published October 27, 2025.
+
+\bibitem[McNemar(1947)]{mcnemar1947note}
+Quinn McNemar.
+\newblock Note on the sampling error of the difference between correlated
+  proportions or percentages.
+\newblock \emph{Psychometrika}, 12\penalty0 (2):\penalty0 153--157, 1947.
+
+\bibitem[Patil et~al.(2024)Patil, Zhang, Wang, and Gonzalez]{patil2024gorilla}
+Shishir~G. Patil, Tianjun Zhang, Xin Wang, and Joseph~E. Gonzalez.
+\newblock {Gorilla}: Large language model connected with massive {APIs}.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2305.15334}.
+
+\bibitem[Patil et~al.(2025)Patil, Mao, Yan, Cheng-Jie~Ji, Suresh, Stoica, and
+  Gonzalez]{patil2025bfcl}
+Shishir~G. Patil, Huanzhi Mao, Fanjia Yan, Charlie Cheng-Jie~Ji, Vishnu Suresh,
+  Ion Stoica, and Joseph~E. Gonzalez.
+\newblock The {Berkeley Function Calling Leaderboard} ({BFCL}): From tool use
+  to agentic evaluation of large language models.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine
+  Learning (ICML)}, volume 267 of \emph{Proceedings of Machine Learning
+  Research}, pages 48371--48392. PMLR, 2025.
+\newblock URL \url{https://proceedings.mlr.press/v267/patil25a.html}.
+
+\bibitem[Schick et~al.(2023)Schick, Dwivedi-Yu, Dess{\`i}, Raileanu, Lomeli,
+  Hambro, Zettlemoyer, Cancedda, and Scialom]{schick2023toolformer}
+Timo Schick, Jane Dwivedi-Yu, Roberto Dess{\`i}, Roberta Raileanu, Maria
+  Lomeli, Eric Hambro, Luke Zettlemoyer, Nicola Cancedda, and Thomas Scialom.
+\newblock {Toolformer}: Language models can teach themselves to use tools.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+\newblock URL \url{https://arxiv.org/abs/2302.04761}.
+
+\bibitem[Schulman and {Thinking Machines Lab}(2025)]{schulman2025lora}
+John Schulman and {Thinking Machines Lab}.
+\newblock {LoRA} without regret.
+\newblock Thinking Machines Lab: Connectionism, September 2025.
+\newblock URL \url{https://thinkingmachines.ai/blog/lora/}.
+\newblock Published September 29, 2025.
+
+\bibitem[{Thinking Machines Lab}(2025)]{thinkingmachines2025tinker}
+{Thinking Machines Lab}.
+\newblock Announcing {Tinker}.
+\newblock Thinking Machines Blog, October 2025.
+\newblock URL \url{https://thinkingmachines.ai/blog/announcing-tinker/}.
+\newblock Released October 1, 2025; platform at
+  https://thinkingmachines.ai/tinker/.
+
+\bibitem[{Thinking Machines
+  Lab}(2026{\natexlab{a}})]{thinkingmachines2026inkling2mini}
+{Thinking Machines Lab}.
+\newblock Introducing {Inkling 2 Mini}.
+\newblock Thinking Machines News, November 2026{\natexlab{a}}.
+\newblock URL \url{https://thinkingmachines.ai/news/inkling-2-mini/}.
+\newblock Released November 20, 2026.
+
+\bibitem[{Thinking Machines
+  Lab}(2026{\natexlab{b}})]{thinkingmachines2026inkling2minibase}
+{Thinking Machines Lab}.
+\newblock {Inkling-2-Mini-Base}: Open-weights pretrained multimodal base model.
+\newblock Model Card and Hugging Face Hub, December 2026{\natexlab{b}}.
+\newblock URL \url{https://thinkingmachines.ai/models/inkling-2-mini-base/}.
+\newblock Released December 11, 2026; weights at
+  https://huggingface.co/thinkingmachines/Inkling-2-Mini-Base.
+
+\bibitem[{Thinking Machines
+  Lab}(2026{\natexlab{c}})]{thinkingmachines2026stablereinforce}
+{Thinking Machines Lab}.
+\newblock {StableReinforce}: Tinker loss functions documentation.
+\newblock Tinker Documentation, October 2026{\natexlab{c}}.
+\newblock URL
+  \url{https://tinker-docs.thinkingmachines.ai/tinker/losses/stable-reinforce/}.
+\newblock Released in Tinker SDK alpha on October 23, 2026.
+
+\bibitem[Wilson(1927)]{wilson1927probable}
+Edwin~B. Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock \emph{Journal of the American Statistical Association}, 22\penalty0
+  (158):\penalty0 209--212, 1927.
+
+\bibitem[Xu et~al.(2025)Xu, Zhu, Pan, Wang, Zhu, Ma, Cao, Chen, and
+  Yu]{xu2025relign}
+Hongshen Xu, Zichen Zhu, Lei Pan, Zihan Wang, Su~Zhu, Da~Ma, Ruisheng Cao,
+  Lu~Chen, and Kai Yu.
+\newblock Reducing tool hallucination via reliability alignment.
+\newblock In \emph{Proceedings of the 42nd International Conference on Machine
+  Learning (ICML)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2412.04141}.
+
+\bibitem[Yao et~al.(2024)Yao, Shinn, Razavi, and Narasimhan]{yao2024taubench}
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan.
+\newblock $\tau$-bench: A benchmark for tool-agent-user interaction in
+  real-world domains.
+\newblock \emph{arXiv preprint arXiv:2406.12045}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.12045}.
+
+\bibitem[Yin et~al.(2025)Yin, Sha, Cui, Meng, and Li]{yin2025reasoningtrap}
+Chenlong Yin, Zeyang Sha, Shiwen Cui, Changhua Meng, and Zechao Li.
+\newblock The reasoning trap: How enhancing {LLM} reasoning amplifies tool
+  hallucination.
+\newblock \emph{arXiv preprint arXiv:2510.22977}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.22977}.
+
+\bibitem[Zhang et~al.(2026)Zhang, Fan, Zheng, Niu, Huang, Keung, and
+  Chen]{zhang2026awarl}
+Fengji Zhang, Tianyu Fan, Yuxiang Zheng, Xinyao Niu, Chengen Huang, Jacky
+  Keung, and Bei Chen.
+\newblock To answer or to abstain: Mitigating search-agent hallucinations via
+  abstention-aware reinforcement learning.
+\newblock \emph{arXiv preprint arXiv:2607.10738}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.10738}.
+
+\end{thebibliography}

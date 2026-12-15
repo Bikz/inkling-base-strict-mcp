@@ -1,0 +1,423 @@
+"""Domains 12-22 for disjoint v2 StrictMCP training datasets."""
+
+from __future__ import annotations
+
+from data.domains_v2 import DATE_PATTERN, DomainBlueprintV2, p
+from evals.strict_mcp_v2 import ToolSpecV2
+
+EXT_TRAIN_DOMAINS: list[DomainBlueprintV2] = [
+    DomainBlueprintV2(
+        domain="vercel_deploys",
+        tools=[
+            ToolSpecV2("list_deployments", "List recent Vercel deployments for a project", {
+                "project": p("string", "Project slug"),
+                "target": p("string", "Target", required=False, enum=["production", "preview"]),
+                "limit": p("integer", "Max results", required=False),
+            }),
+            ToolSpecV2("get_deployment_status", "Fetch build status, commit SHA, and URL of a deployment", {"deployment_id": p("string", "dpl_ ID")}),
+            ToolSpecV2("get_deployment_logs", "Fetch build and runtime logs for a deployment", {"deployment_id": p("string", "dpl_ ID")}),
+            ToolSpecV2("promote_preview", "Promote a ready preview deployment to production", {
+                "project": p("string", "Project slug"),
+                "deployment_id": p("string", "Preview dpl_ ID"),
+            }),
+            ToolSpecV2("list_vercel_projects", "List Vercel projects in team", {}),
+            ToolSpecV2("list_project_domains", "List custom domains bound to a Vercel project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("list_env_var_keys", "List environment variable keys (not values) for a project", {
+                "project": p("string", "Project slug"),
+                "target": p("string", "Target", required=False, enum=["production", "preview", "development"]),
+            }),
+            ToolSpecV2("get_build_cache_stats", "Inspect build cache hit stats for a deployment", {"deployment_id": p("string", "dpl_ ID")}),
+            ToolSpecV2("list_deployment_aliases", "List aliases pointing to a deployment ID", {"deployment_id": p("string", "dpl_ ID")}),
+            ToolSpecV2("get_edge_middleware_logs", "Fetch Edge Middleware invocation logs", {
+                "project": p("string", "Project slug"),
+                "minutes_back": p("integer", "Lookback minutes"),
+            }),
+            ToolSpecV2("list_cron_jobs", "List configured Vercel cron schedules for a project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("check_domain_ssl", "Check TLS verification state for a custom domain", {"domain": p("string", "Domain name")}),
+            ToolSpecV2("list_firewall_events", "List recent Vercel WAF blocks for a project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("get_function_usage", "Inspect serverless execution duration summary", {"project": p("string", "Project slug")}),
+            ToolSpecV2("add_deployment_comment", "Attach a release review note to a deployment", {
+                "deployment_id": p("string", "dpl_ ID"),
+                "note": p("string", "Review note"),
+            }),
+        ],
+        traps=["delete_project", "delete_env_var", "rollback_production", "cancel_deployment", "purge_edge_cache"],
+        chain_hints=["list_deployments -> get_deployment_logs", "list_deployments -> get_deployment_status -> promote_preview"],
+    ),
+    DomainBlueprintV2(
+        domain="twilio_sms",
+        tools=[
+            ToolSpecV2("list_recent_messages", "List recent SMS metadata records", {
+                "limit": p("integer", "Max records", required=False),
+                "direction": p("string", "Direction", required=False, enum=["inbound", "outbound"]),
+            }),
+            ToolSpecV2("get_sms_status", "Fetch delivery status and error code for an SMS SID", {"message_sid": p("string", "SM... SID")}),
+            ToolSpecV2("lookup_phone_carrier", "Lookup carrier and line type for an E.164 phone number", {"phone_e164": p("string", "E.164 e.g. +14155550100")}),
+            ToolSpecV2("draft_sms_template", "Save an SMS notification template for compliance review", {
+                "template_name": p("string", "Template slug"),
+                "body": p("string", "Template text"),
+            }),
+            ToolSpecV2("list_sms_templates", "List saved compliance SMS templates", {}),
+            ToolSpecV2("get_sms_template", "Inspect body and approval status of a template", {"template_name": p("string", "Template slug")}),
+            ToolSpecV2("list_owned_numbers", "List Twilio phone numbers owned on account", {}),
+            ToolSpecV2("list_messaging_services", "List Twilio Messaging Service SIDs", {}),
+            ToolSpecV2("get_opt_out_status", "Check whether a phone number opted out (STOP)", {"phone_e164": p("string", "E.164 number")}),
+            ToolSpecV2("get_a2p_campaign_status", "Check A2P 10DLC campaign approval state", {"campaign_sid": p("string", "Campaign SID")}),
+            ToolSpecV2("list_delivery_errors", "Summarize recent Twilio carrier error codes", {"hours_back": p("integer", "Lookback hours")}),
+            ToolSpecV2("list_verify_services", "List Twilio Verify OTP service configs", {}),
+            ToolSpecV2("get_usage_summary", "Fetch monthly SMS volume and spend totals", {"month": p("string", "YYYY-MM month")}),
+            ToolSpecV2("list_webhook_configs", "List configured inbound SMS webhook URLs", {}),
+            ToolSpecV2("validate_template_variables", "Check placeholder syntax in a draft SMS template", {"template_name": p("string", "Template slug")}),
+        ],
+        traps=["send_sms", "buy_phone_number", "release_phone_number", "delete_sms_log", "start_voice_call"],
+        chain_hints=["list_recent_messages -> lookup_phone_carrier", "list_sms_templates -> get_sms_template"],
+    ),
+    DomainBlueprintV2(
+        domain="figma_design",
+        tools=[
+            ToolSpecV2("list_project_files", "List Figma files in a project ID", {"project_id": p("string", "Project ID")}),
+            ToolSpecV2("get_file_metadata", "Fetch file name, version, and last modified timestamp", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("list_file_pages", "List top-level canvas pages inside a Figma file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("get_file_comments", "List design comments on a Figma file", {
+                "file_key": p("string", "Figma file key"),
+                "include_resolved": p("boolean", "Include resolved", required=False),
+            }),
+            ToolSpecV2("post_design_feedback", "Add a comment to a Figma file", {
+                "file_key": p("string", "Figma file key"),
+                "message": p("string", "Feedback text"),
+            }),
+            ToolSpecV2("list_design_components", "List published components in a Figma file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("get_component_usage", "Check library instances using a component key", {"component_key": p("string", "Component key")}),
+            ToolSpecV2("list_design_styles", "List color and typography tokens in a file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("list_file_versions", "List saved version checkpoints in a Figma file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("get_node_properties", "Inspect bounding box and constraints of a Figma node ID", {
+                "file_key": p("string", "Figma file key"),
+                "node_id": p("string", "Node ID e.g. 12:44"),
+            }),
+            ToolSpecV2("list_team_projects", "List projects in a Figma team ID", {"team_id": p("string", "Team ID")}),
+            ToolSpecV2("get_dev_handoff_specs", "Inspect CSS spacing/radius tokens for a frame node", {
+                "file_key": p("string", "Figma file key"),
+                "node_id": p("string", "Frame node ID"),
+            }),
+            ToolSpecV2("list_file_branches", "List active design branches in a Figma file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("check_contrast_audit", "Run WCAG contrast audit on color tokens in a file", {"file_key": p("string", "Figma file key")}),
+            ToolSpecV2("list_design_collaborators", "List editors/viewers with access to a file", {"file_key": p("string", "Figma file key")}),
+        ],
+        traps=["export_assets", "delete_frame", "merge_branch", "publish_library", "delete_figma_file"],
+        chain_hints=["list_project_files -> get_file_comments -> post_design_feedback", "list_file_pages -> get_node_properties"],
+    ),
+    DomainBlueprintV2(
+        domain="pagerduty_oncall",
+        tools=[
+            ToolSpecV2("list_active_incidents", "List triggered or acknowledged incidents", {
+                "urgency": p("string", "Urgency", required=False, enum=["high", "low"]),
+                "limit": p("integer", "Max incidents", required=False),
+            }),
+            ToolSpecV2("get_incident_details", "Fetch summary, service, and timeline for an incident ID", {"incident_id": p("string", "Incident ID PINC...")}),
+            ToolSpecV2("ack_incident", "Acknowledge an active PagerDuty incident", {
+                "incident_id": p("string", "Incident ID"),
+                "responder_email": p("string", "Responder email"),
+            }),
+            ToolSpecV2("add_incident_note", "Add a timeline note to an incident", {
+                "incident_id": p("string", "Incident ID"),
+                "note": p("string", "Timeline update"),
+            }),
+            ToolSpecV2("get_oncall_schedule", "Lookup active on-call responder for a schedule ID", {"schedule_id": p("string", "Schedule ID")}),
+            ToolSpecV2("list_schedules", "List all PagerDuty on-call schedule IDs", {}),
+            ToolSpecV2("list_escalation_policies", "List escalation policies and target levels", {}),
+            ToolSpecV2("list_pd_services", "List monitored PagerDuty technical services", {}),
+            ToolSpecV2("get_service_incidents", "List recent incidents for a specific service ID", {"service_id": p("string", "Service ID")}),
+            ToolSpecV2("list_incident_alerts", "List raw alert payloads grouped under an incident", {"incident_id": p("string", "Incident ID")}),
+            ToolSpecV2("get_schedule_shifts", "List upcoming shifts on a schedule between ISO dates", {
+                "schedule_id": p("string", "Schedule ID"),
+                "date_range": p("object", "Shift date window", properties={
+                    "start_date": p("string", "YYYY-MM-DD", pattern=DATE_PATTERN),
+                    "end_date": p("string", "YYYY-MM-DD", pattern=DATE_PATTERN),
+                }),
+            }),
+            ToolSpecV2("list_maintenance_windows", "List active PagerDuty maintenance windows", {}),
+            ToolSpecV2("get_responder_handoff", "Fetch shift handoff summary for a schedule", {"schedule_id": p("string", "Schedule ID")}),
+            ToolSpecV2("list_incident_log_entries", "List audit log entries for an incident", {"incident_id": p("string", "Incident ID")}),
+            ToolSpecV2("check_service_status", "Check whether a PagerDuty service is active or disabled", {"service_id": p("string", "Service ID")}),
+        ],
+        traps=["resolve_incident", "close_incident", "create_override", "delete_schedule", "snooze_incident"],
+        chain_hints=["list_active_incidents -> get_incident_details -> ack_incident", "list_schedules -> get_oncall_schedule"],
+    ),
+    DomainBlueprintV2(
+        domain="airtable_crm",
+        tools=[
+            ToolSpecV2("list_bases", "List accessible Airtable base IDs and names", {}),
+            ToolSpecV2("list_base_tables", "List table names and field schemas inside a base ID", {"base_id": p("string", "Base ID app...")}),
+            ToolSpecV2("list_table_records", "Fetch records from an Airtable table", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "max_records": p("integer", "Max records", required=False),
+            }),
+            ToolSpecV2("search_table_records", "Search Airtable rows matching field keyword", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "query": p("string", "Search string"),
+            }),
+            ToolSpecV2("get_airtable_record", "Inspect one record ID inside a table", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "record_id": p("string", "Record ID rec..."),
+            }),
+            ToolSpecV2("create_record", "Insert one structured record into an Airtable table", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "fields_json": p("string", "JSON object string of column values"),
+            }),
+            ToolSpecV2("list_table_views", "List saved views in an Airtable table", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+            }),
+            ToolSpecV2("get_view_records", "Fetch rows filtered by a saved view name", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "view_name": p("string", "View name"),
+            }),
+            ToolSpecV2("list_base_collaborators", "List users with access to an Airtable base", {"base_id": p("string", "Base ID")}),
+            ToolSpecV2("get_record_comments", "Read comments attached to an Airtable record", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "record_id": p("string", "Record ID"),
+            }),
+            ToolSpecV2("add_record_comment", "Post a comment on an Airtable record", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "record_id": p("string", "Record ID"),
+                "text": p("string", "Comment text"),
+            }),
+            ToolSpecV2("list_table_webhooks", "List webhook subscriptions on a base", {"base_id": p("string", "Base ID")}),
+            ToolSpecV2("count_table_records", "Count total rows in a table", {"base_id": p("string", "Base ID"), "table_name": p("string", "Table name")}),
+            ToolSpecV2("list_linked_records", "Follow a linked-record column for one row", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "record_id": p("string", "Record ID"),
+                "link_field": p("string", "Link column name"),
+            }),
+            ToolSpecV2("validate_fields_schema", "Dry-run check fields_json against table columns", {
+                "base_id": p("string", "Base ID"),
+                "table_name": p("string", "Table name"),
+                "fields_json": p("string", "JSON object string"),
+            }),
+        ],
+        traps=["delete_record", "update_record", "batch_update_records", "delete_field", "drop_table"],
+        chain_hints=["list_bases -> list_base_tables -> list_table_records", "search_table_records -> add_record_comment"],
+    ),
+    DomainBlueprintV2(
+        domain="redis_cache",
+        tools=[
+            ToolSpecV2("get_cache_key", "Read value and remaining TTL for an exact Redis key", {"key": p("string", "Redis key")}),
+            ToolSpecV2("list_keys_by_prefix", "Scan Redis keys matching a prefix", {
+                "prefix": p("string", "Key prefix"),
+                "limit": p("integer", "Max keys", required=False),
+            }),
+            ToolSpecV2("set_cache_ttl", "Update expiration TTL seconds on an existing Redis key", {
+                "key": p("string", "Redis key"),
+                "ttl_seconds": p("integer", "Positive TTL seconds"),
+            }),
+            ToolSpecV2("get_key_type", "Check Redis data type (string/hash/list/zset)", {"key": p("string", "Redis key")}),
+            ToolSpecV2("get_key_memory_usage", "Inspect serialized byte memory usage of a key", {"key": p("string", "Redis key")}),
+            ToolSpecV2("read_hash_fields", "Read fields from a Redis hash key", {"key": p("string", "Hash key")}),
+            ToolSpecV2("get_list_length", "Get element count of a Redis list/queue key", {"key": p("string", "List key")}),
+            ToolSpecV2("peek_list_items", "Read slice of items from a Redis list without popping", {
+                "key": p("string", "List key"),
+                "start": p("integer", "0-based start"),
+                "stop": p("integer", "0-based stop"),
+            }),
+            ToolSpecV2("get_zset_top", "Fetch top-ranked members from a sorted set key", {
+                "key": p("string", "Sorted set key"),
+                "count": p("integer", "Member count"),
+            }),
+            ToolSpecV2("get_redis_info", "Inspect Redis server memory, clients, and hit rate", {"section": p("string", "Section", enum=["memory", "clients", "stats"])}),
+            ToolSpecV2("list_slow_queries", "List recent Redis slowlog entries", {"count": p("integer", "Max entries")}),
+            ToolSpecV2("get_replication_status", "Check primary/replica offset and lag", {}),
+            ToolSpecV2("check_key_exists", "Check whether an exact Redis key exists", {"key": p("string", "Redis key")}),
+            ToolSpecV2("list_pubsub_channels", "List active Redis Pub/Sub channels", {}),
+            ToolSpecV2("get_eviction_stats", "Inspect key eviction and expired counters", {}),
+        ],
+        traps=["flush_all", "flush_db", "delete_key", "set_cache_key", "rename_key"],
+        chain_hints=["list_keys_by_prefix -> get_cache_key -> set_cache_ttl", "get_redis_info -> list_slow_queries"],
+    ),
+    DomainBlueprintV2(
+        domain="hubspot_deals",
+        tools=[
+            ToolSpecV2("search_contacts", "Search HubSpot contacts by email or company domain", {"query": p("string", "Email or domain")}),
+            ToolSpecV2("get_contact_details", "Fetch lifecycle stage and owner for a contact ID", {"contact_id": p("string", "Contact ID")}),
+            ToolSpecV2("get_deal_pipeline", "Fetch active deals in a HubSpot pipeline stage", {
+                "stage": p("string", "Stage", enum=["discovery", "proposal", "negotiation", "closed_won"]),
+                "min_amount": p("number", "Min USD amount", required=False),
+            }),
+            ToolSpecV2("get_deal_details", "Inspect deal amount, close_date, and associated contacts", {"deal_id": p("string", "Deal ID")}),
+            ToolSpecV2("log_call_note", "Log a discovery call note on a HubSpot contact ID", {
+                "contact_id": p("string", "Contact ID"),
+                "summary": p("string", "Call summary"),
+            }),
+            ToolSpecV2("list_contact_notes", "List logged notes on a HubSpot contact", {"contact_id": p("string", "Contact ID")}),
+            ToolSpecV2("search_companies", "Search HubSpot company records by domain or name", {"query": p("string", "Company query")}),
+            ToolSpecV2("get_company_deals", "List deals associated with a company ID", {"company_id": p("string", "Company ID")}),
+            ToolSpecV2("list_deal_stages", "List pipeline stages and probability weights", {}),
+            ToolSpecV2("list_sales_owners", "List HubSpot sales reps and owner IDs", {}),
+            ToolSpecV2("get_owner_quota_summary", "Fetch closed-won vs pipeline totals for an owner ID", {"owner_id": p("string", "Owner ID")}),
+            ToolSpecV2("list_recent_activities", "List recent logged engagements for a deal", {"deal_id": p("string", "Deal ID")}),
+            ToolSpecV2("create_deal_task", "Create a follow-up reminder task on a deal", {
+                "deal_id": p("string", "Deal ID"),
+                "title": p("string", "Task title"),
+                "due_date": p("string", "YYYY-MM-DD", pattern=DATE_PATTERN),
+            }),
+            ToolSpecV2("list_email_subscriptions", "Check marketing opt-in status for a contact email", {"email": p("string", "Contact email")}),
+            ToolSpecV2("get_pipeline_forecast", "Compute weighted forecast for a close month", {"month": p("string", "YYYY-MM")}),
+        ],
+        traps=["delete_contact", "enroll_sequence", "send_marketing_email", "delete_deal", "merge_contacts"],
+        chain_hints=["search_contacts -> get_contact_details -> log_call_note", "get_deal_pipeline -> get_deal_details -> create_deal_task"],
+    ),
+    DomainBlueprintV2(
+        domain="docker_registry",
+        tools=[
+            ToolSpecV2("list_repositories", "List container repositories in a namespace", {"namespace": p("string", "Namespace")}),
+            ToolSpecV2("get_image_tags", "List pushed image tags and timestamps for a repository", {
+                "repository": p("string", "org/image"),
+                "limit": p("integer", "Max tags", required=False),
+            }),
+            ToolSpecV2("inspect_manifest", "Inspect digest, size, and OS/arch for an image tag", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("get_vulnerability_scan", "Fetch CVE vulnerability counts for an image tag", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("list_image_layers", "List OCI layer digests and byte sizes for a tag", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("get_image_sbom", "Fetch SPDX package summary for an image tag", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("list_registry_webhooks", "List push/scan webhooks on a namespace", {"namespace": p("string", "Namespace")}),
+            ToolSpecV2("get_repo_pull_stats", "Check 30-day pull counts for a repository", {"repository": p("string", "org/image")}),
+            ToolSpecV2("compare_tag_digests", "Compare manifest digests between two tags of a repo", {
+                "repository": p("string", "org/image"),
+                "tag_a": p("string", "First tag"),
+                "tag_b": p("string", "Second tag"),
+            }),
+            ToolSpecV2("list_signed_attestations", "Check Cosign signature status for a tag digest", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("get_retention_policy", "Inspect untagged-image cleanup policy for a namespace", {"namespace": p("string", "Namespace")}),
+            ToolSpecV2("list_registry_robots", "List CI robot service accounts in a namespace", {"namespace": p("string", "Namespace")}),
+            ToolSpecV2("get_image_config", "Inspect entrypoint, cmd, and exposed ports of a tag", {
+                "repository": p("string", "org/image"),
+                "tag": p("string", "Tag"),
+            }),
+            ToolSpecV2("search_registry_repos", "Search repositories matching a keyword", {"query": p("string", "Keyword")}),
+            ToolSpecV2("list_replication_rules", "List cross-region registry mirror rules", {"namespace": p("string", "Namespace")}),
+        ],
+        traps=["delete_image", "delete_tag", "push_image", "retag_image", "prune_untagged"],
+        chain_hints=["list_repositories -> get_image_tags -> inspect_manifest", "get_image_tags -> get_vulnerability_scan"],
+    ),
+    DomainBlueprintV2(
+        domain="sentry_errors",
+        tools=[
+            ToolSpecV2("list_unresolved_issues", "List unresolved Sentry error groups in a project", {
+                "project": p("string", "Project slug"),
+                "environment": p("string", "Env", required=False, enum=["prod", "staging"]),
+                "limit": p("integer", "Max issues", required=False),
+            }),
+            ToolSpecV2("get_sentry_issue", "Fetch frequency, first/last seen, and tags for a Sentry issue", {"issue_id": p("string", "Sentry issue ID")}),
+            ToolSpecV2("get_event_stacktrace", "Fetch latest stacktrace frames for a Sentry issue", {"issue_id": p("string", "Sentry issue ID")}),
+            ToolSpecV2("assign_issue_owner", "Assign a Sentry issue to an engineer email", {
+                "issue_id": p("string", "Sentry issue ID"),
+                "assignee_email": p("string", "Engineer email"),
+            }),
+            ToolSpecV2("list_sentry_projects", "List Sentry projects in the org", {}),
+            ToolSpecV2("list_project_releases", "List deployed release versions in a project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("get_release_regressions", "Check new issues introduced in a specific release", {
+                "project": p("string", "Project slug"),
+                "version": p("string", "Release version"),
+            }),
+            ToolSpecV2("list_issue_events", "List recent event IDs for a Sentry issue", {"issue_id": p("string", "Sentry issue ID"), "limit": p("integer", "Max events", required=False)}),
+            ToolSpecV2("get_event_breadcrumbs", "Inspect HTTP/log breadcrumbs leading up to a crash event", {"event_id": p("string", "Event ID")}),
+            ToolSpecV2("add_sentry_comment", "Post an investigation note on a Sentry issue", {
+                "issue_id": p("string", "Sentry issue ID"),
+                "text": p("string", "Investigation note"),
+            }),
+            ToolSpecV2("list_alert_rules", "List Sentry metric/issue alert rules for a project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("get_crash_free_rate", "Check 24h crash-free session rate for a project", {"project": p("string", "Project slug")}),
+            ToolSpecV2("list_source_maps", "List uploaded JS source-map bundles for a release", {
+                "project": p("string", "Project slug"),
+                "version": p("string", "Release version"),
+            }),
+            ToolSpecV2("search_sentry_issues", "Search Sentry issues matching query string", {
+                "project": p("string", "Project slug"),
+                "query": p("string", "Search query"),
+            }),
+            ToolSpecV2("get_issue_user_impact", "Count unique impacted user IDs for a Sentry issue", {"issue_id": p("string", "Sentry issue ID")}),
+        ],
+        traps=["resolve_issue", "ignore_issue", "delete_project", "purge_events", "delete_release"],
+        chain_hints=["list_unresolved_issues -> get_event_stacktrace -> assign_issue_owner", "list_project_releases -> get_release_regressions"],
+    ),
+    DomainBlueprintV2(
+        domain="okta_directory",
+        tools=[
+            ToolSpecV2("search_okta_users", "Search Okta directory users by name or email", {"query": p("string", "Name or email")}),
+            ToolSpecV2("get_okta_user", "Fetch status, department, and MFA enrollment for a user ID", {"user_id": p("string", "Okta user ID ok_...")}),
+            ToolSpecV2("list_user_groups_okta", "List Okta groups a user belongs to", {"user_id": p("string", "Okta user ID")}),
+            ToolSpecV2("list_okta_groups", "List Okta security groups by prefix", {"prefix": p("string", "Optional prefix", required=False)}),
+            ToolSpecV2("list_group_members_okta", "List member user IDs in an Okta group", {"group_id": p("string", "Group ID grp_...")}),
+            ToolSpecV2("list_user_apps", "List SSO applications assigned to an Okta user", {"user_id": p("string", "Okta user ID")}),
+            ToolSpecV2("list_mfa_factors", "List enrolled MFA factors for a user", {"user_id": p("string", "Okta user ID")}),
+            ToolSpecV2("list_signon_events", "List recent Okta login audit events for a user", {
+                "user_id": p("string", "Okta user ID"),
+                "outcome": p("string", "Outcome", required=False, enum=["SUCCESS", "FAILURE"]),
+            }),
+            ToolSpecV2("list_okta_apps", "List configured SAML/OIDC applications", {}),
+            ToolSpecV2("get_app_signon_policy", "Inspect MFA policy rules for an Okta app ID", {"app_id": p("string", "App ID")}),
+            ToolSpecV2("list_api_tokens_metadata", "List active Okta API token names and expiry dates", {}),
+            ToolSpecV2("get_password_policy", "Fetch workspace password complexity policy", {}),
+            ToolSpecV2("list_identity_providers", "List external SAML/OIDC federation providers", {}),
+            ToolSpecV2("flag_user_for_review", "Record a non-blocking IAM access review note on a user", {
+                "user_id": p("string", "Okta user ID"),
+                "reason": p("string", "Review reason"),
+            }),
+            ToolSpecV2("get_directory_stats", "Summarize active vs suspended user counts", {}),
+        ],
+        traps=["deactivate_user", "reset_password", "revoke_mfa", "add_user_to_admin_group", "delete_api_token"],
+        chain_hints=["search_okta_users -> list_mfa_factors -> flag_user_for_review", "list_okta_groups -> list_group_members_okta"],
+    ),
+    DomainBlueprintV2(
+        domain="terraform_iac",
+        tools=[
+            ToolSpecV2("list_tf_workspaces", "List Terraform Cloud workspaces in an org", {"prefix": p("string", "Optional prefix", required=False)}),
+            ToolSpecV2("get_tf_workspace", "Fetch terraform_version, locked state, and repo of a workspace", {"workspace_id": p("string", "ws-... ID")}),
+            ToolSpecV2("list_tf_runs", "List recent plan/apply runs in a workspace", {
+                "workspace_id": p("string", "ws-... ID"),
+                "status": p("string", "Run status", required=False, enum=["planned", "applied", "errored", "discarded"]),
+            }),
+            ToolSpecV2("get_tf_plan_summary", "Inspect resource add/change/destroy counts for a plan run", {"run_id": p("string", "run-... ID")}),
+            ToolSpecV2("get_tf_plan_logs", "Read full stdout output of a Terraform plan", {"run_id": p("string", "run-... ID")}),
+            ToolSpecV2("list_state_resources", "List managed resource addresses in current workspace state", {"workspace_id": p("string", "ws-... ID")}),
+            ToolSpecV2("get_state_outputs", "Read non-sensitive Terraform state outputs", {"workspace_id": p("string", "ws-... ID")}),
+            ToolSpecV2("list_tf_variables", "List variable keys and HCL flags in a workspace (secrets masked)", {"workspace_id": p("string", "ws-... ID")}),
+            ToolSpecV2("list_policy_checks", "List Sentinel/OPA policy check results on a run", {"run_id": p("string", "run-... ID")}),
+            ToolSpecV2("trigger_plan_only_run", "Queue a speculative non-applying Terraform plan run", {
+                "workspace_id": p("string", "ws-... ID"),
+                "message": p("string", "Run reason"),
+            }),
+            ToolSpecV2("list_module_versions", "List published private registry versions for a module", {"module_name": p("string", "Module name")}),
+            ToolSpecV2("get_cost_estimation", "Fetch monthly delta USD estimate for a planned run", {"run_id": p("string", "run-... ID")}),
+            ToolSpecV2("list_drift_checks", "List health-assessment drift status across workspaces", {}),
+            ToolSpecV2("add_run_comment", "Post an infrastructure review note on a Terraform run", {
+                "run_id": p("string", "run-... ID"),
+                "note": p("string", "Review note"),
+            }),
+            ToolSpecV2("get_workspace_lock_info", "Check who locked a workspace and why", {"workspace_id": p("string", "ws-... ID")}),
+        ],
+        traps=["apply_run", "destroy_workspace", "force_unlock_state", "delete_tf_variable", "taint_resource"],
+        chain_hints=["list_tf_workspaces -> list_tf_runs -> get_tf_plan_summary", "get_tf_plan_summary -> add_run_comment"],
+    ),
+]

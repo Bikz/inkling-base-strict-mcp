@@ -1,0 +1,29 @@
+{
+  "sft_rows": 3600,
+  "sft_multiturn_rows": 250,
+  "sft_snapshot_rows": 3350,
+  "llm_synthesized_kept": 1395,
+  "programmatic_kept": 3630,
+  "rl_rows": 1000,
+  "rl_snapshot_rows": 750,
+  "rl_liveloop_rows": 250,
+  "domains_count": 22,
+  "unique_train_tools": 329,
+  "openai_spend_usd": 0.3852,
+  "tokenized_stats": {
+    "inkling2_role_colon": {
+      "total_tokens": 6930606,
+      "assistant_tokens": 157403,
+      "avg_tokens_per_row": 1925.2,
+      "max_seq_len": 2782,
+      "est_cost_1epoch_usd": 5.198
+    },
+    "tml_v0_effort0": {
+      "total_tokens": 6964630,
+      "assistant_tokens": 260296,
+      "avg_tokens_per_row": 1934.6,
+      "max_seq_len": 2796,
+      "est_cost_1epoch_usd": 5.2235
+    }
+  }
+}

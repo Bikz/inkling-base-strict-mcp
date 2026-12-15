@@ -6,3 +6,8 @@ runs/
 data/*.jsonl
 .env
 *.safetensors
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+paper/*.tar.gz
